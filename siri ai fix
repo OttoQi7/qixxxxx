@@ -59,3 +59,33 @@ DOMAIN-SUFFIX,stripe.com
 
 # OpenAI keyword fallback
 DOMAIN-KEYWORD,openai
+
+# Apple PCC — 美区代理
+DOMAIN,gspe1-ssl.ls.apple.com
+DOMAIN,api-siri-prod.apple.com
+DOMAIN-SUFFIX,issuer.apple.com
+DOMAIN-SUFFIX,ropes.apple.com
+DOMAIN,mask-api.icloud.com
+DOMAIN,mask.icloud.com
+DOMAIN,mask-h2.icloud.com
+DOMAIN,ss-cleanup-proxy-prod.us-east-1m.app.apple.com
+DOMAIN-SUFFIX,app.apple.com
+DOMAIN-SUFFIX,apple-relay.akamaized.net
+
+# Apple AI Extensions — 美区代理
+DOMAIN-SUFFIX,sora.com
+DOMAIN-SUFFIX,oaistatsig.com
+DOMAIN-SUFFIX,openai.com.cdn.cloudflare.net
+DOMAIN,lens.google.com
+DOMAIN-SUFFIX,gemini.google.com
+DOMAIN,gemini.gstatic.com
+DOMAIN,generativelanguage.googleapis.com
+DOMAIN,proactivebackend-pa.googleapis.com
+DOMAIN,robinfrontend-pa.googleapis.com
+DOMAIN,aistudio.google.com
+DOMAIN,alkalimakersuite-pa.clients6.google.com
+DOMAIN-SUFFIX,deepmind.google
+DOMAIN-SUFFIX,anthropic.com
+DOMAIN-SUFFIX,claude.ai
+DOMAIN-SUFFIX,claude.com
+DOMAIN-SUFFIX,claudeusercontent.com
