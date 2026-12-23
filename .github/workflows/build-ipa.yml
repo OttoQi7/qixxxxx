@@ -1,0 +1,56 @@
+name: Build Sift zh-Hans IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [sift-zh-build]
+permissions:
+  contents: write
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone upstream Sift and apply zh-Hans patch
+        run: |
+          git clone --depth 1 https://github.com/ModernAmusements/sift.git upstream
+          cd upstream
+          git apply ../sift-zh-Hans.patch
+          git status --short | head -30
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project and build Release (unsigned)
+        working-directory: upstream
+        run: |
+          xcodegen generate
+          xcodebuild -project Sift.xcodeproj -scheme Sift \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+      - name: Package IPA
+        working-directory: upstream
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name 'Sift.app')
+          echo "App: $APP"
+          ls "$APP"
+          ls "$APP/zh-Hans.lproj"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -r ../Sift-zh-Hans.ipa Payload
+          ls -lh ../Sift-zh-Hans.ipa
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sift-zh-Hans-ipa
+          path: Sift-zh-Hans.ipa
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.3.0-zh-Hans
+          name: Sift 1.3.0 简体中文版 (unsigned IPA)
+          body: |
+            Simplified Chinese localized build of Sift 1.3.0 (MIT, upstream ModernAmusements/sift).
+            Unsigned IPA — sideload with SideStore/AltStore using your own Apple ID.
+            Same bundle id as upstream (dev.modernamusement.sift); installing replaces the original.
+          files: Sift-zh-Hans.ipa
