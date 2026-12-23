@@ -1,0 +1,4484 @@
+diff --git a/Sift/Design/Theme.swift b/Sift/Design/Theme.swift
+index 4ac564f..f276e4e 100644
+--- a/Sift/Design/Theme.swift
++++ b/Sift/Design/Theme.swift
+@@ -425,7 +425,7 @@ struct MediaThumbnail: View {
+         }
+         .accessibilityElement(children: .ignore)
+         .accessibilityLabel(
+-            "\(asset.isScreenshot ? "Screenshot" : asset.isVideo ? "Video" : "Photo"), \(Format.date(asset.creationDate)), \(asset.sizeBytes > 0 ? asset.sizeText : "size unavailable")"
++            "\(asset.isScreenshot ? String(localized: "Screenshot") : asset.isVideo ? String(localized: "Video") : String(localized: "Photo")), \(Format.date(asset.creationDate)), \(asset.sizeBytes > 0 ? asset.sizeText : String(localized: "size unavailable"))"
+         )
+         .accessibilityValue(isSelected == true ? "Selected" : "Not selected")
+         .accessibilityAddTraits(isSelected == true ? .isSelected : [])
+@@ -563,7 +563,7 @@ struct SelectionBar: View {
+     var body: some View {
+         VStack(spacing: 10) {
+             HStack {
+-                Text(count == 0 ? "Nothing selected" : Format.count(count, "item"))
++                Text(count == 0 ? String(localized: "Nothing selected") : Format.count(count, "item"))
+                     .font(Typo.subheadlineMedium)
+                     .foregroundStyle(Theme.ink)
+                 Spacer()
+@@ -574,7 +574,7 @@ struct SelectionBar: View {
+             Button(action: action) {
+                 HStack(spacing: 8) {
+                     if isBusy { ProgressView().tint(Theme.onAccent) }
+-                    Text(isBusy ? "Moving…" : actionTitle)
++                    Text(isBusy ? String(localized: "Moving…") : actionTitle)
+                 }
+             }
+             .buttonStyle(PrimaryButtonStyle())
+diff --git a/Sift/Features/Contacts/ContactsView.swift b/Sift/Features/Contacts/ContactsView.swift
+index 9fa2604..3eb24fa 100644
+--- a/Sift/Features/Contacts/ContactsView.swift
++++ b/Sift/Features/Contacts/ContactsView.swift
+@@ -52,18 +52,18 @@ struct ContactsView: View {
+                 .environmentObject(engine)
+         }
+         .alert("Merge all duplicate cards?", isPresented: $showMergeAll) {
+-            Button("Cancel", role: .cancel) {}
+-            Button("Merge", role: .destructive) {
++            Button(String(localized: "Cancel"), role: .cancel) {}
++            Button(String(localized: "Merge"), role: .destructive) {
+                 Task {
+                     let merged = await engine.mergeAllContacts()
+-                    if merged > 0 { mergeNote = "Merged \(merged) cards." }
++                    if merged > 0 { mergeNote = String(localized: "Merged \(merged) cards.") }
+                 }
+             }
+         } message: {
+             Text("Sift keeps the richest card in each group and copies missing phone numbers, emails and photos into it. The other cards are deleted from Contacts and sync to iCloud if Contacts sync is on.")
+         }
+         .alert(
+-            "Something went wrong",
++            String(localized: "Something went wrong"),
+             isPresented: Binding(
+                 get: { engine.errorMessage != nil },
+                 set: { if !$0 { engine.dismissError() } }
+@@ -123,9 +123,9 @@ struct ContactsView: View {
+     private var requestCard: some View {
+         PermissionState(
+             symbol: "person.2",
+-            title: "Duplicates hide in Contacts",
+-            message: "Sift can merge repeated cards into one. It only reads names, phone numbers, emails and photos, and it never uploads them.",
+-            primaryTitle: "Find duplicate contacts",
++            title: String(localized: "Duplicates hide in Contacts"),
++            message: String(localized: "Sift can merge repeated cards into one. It only reads names, phone numbers, emails and photos, and it never uploads them."),
++            primaryTitle: String(localized: "Find duplicate contacts"),
+             primaryAction: { load(requestAccess: true) }
+         )
+     }
+@@ -133,9 +133,9 @@ struct ContactsView: View {
+     private var deniedCard: some View {
+         PermissionState(
+             symbol: "person.crop.circle.badge.exclamationmark",
+-            title: "Contacts access is off",
+-            message: "Allow Contacts access in Settings to find repeated cards. Everything stays on this iPhone.",
+-            primaryTitle: "Open Settings",
++            title: String(localized: "Contacts access is off"),
++            message: String(localized: "Allow Contacts access in Settings to find repeated cards. Everything stays on this iPhone."),
++            primaryTitle: String(localized: "Open Settings"),
+             primaryAction: openSettings
+         )
+     }
+@@ -145,8 +145,8 @@ struct ContactsView: View {
+         if engine.contactGroups.isEmpty {
+             EmptyState(
+                 symbol: "person.crop.circle.badge.checkmark",
+-                title: "No duplicates found",
+-                message: "Your contact list is already tidy."
++                title: String(localized: "No duplicates found"),
++                message: String(localized: "Your contact list is already tidy.")
+             )
+         } else {
+             summary
+@@ -305,7 +305,7 @@ struct ContactMergeSheet: View {
+                 } label: {
+                     HStack(spacing: 8) {
+                         if isMerging { ProgressView().tint(Theme.background) }
+-                        Text(isMerging ? "Merging…" : "Merge \(group.removableCount) duplicate card\(group.removableCount == 1 ? "" : "s")")
++                        Text(isMerging ? String(localized: "Merging…") : String(localized: "Merge \(group.removableCount) duplicate cards"))
+                     }
+                 }
+                 .buttonStyle(PrimaryButtonStyle())
+@@ -314,10 +314,10 @@ struct ContactMergeSheet: View {
+                 .padding(.bottom, 8)
+             }
+             .alert("Merge these cards?", isPresented: $showConfirm) {
+-                Button("Cancel", role: .cancel) {}
+-                Button("Merge", role: .destructive) { merge() }
++                Button(String(localized: "Cancel"), role: .cancel) {}
++                Button(String(localized: "Merge"), role: .destructive) { merge() }
+             } message: {
+-                Text("Sift keeps \(keeper?.name ?? "the richest card") and deletes \(group.removableCount) other card\(group.removableCount == 1 ? "" : "s").")
++                Text(String(localized: "Sift keeps \(keeper?.name ?? String(localized: "the richest card")) and deletes \(group.removableCount) other cards."))
+             }
+         }
+     }
+diff --git a/Sift/Features/Files/FilesView.swift b/Sift/Features/Files/FilesView.swift
+index f3c911c..7e14df3 100644
+--- a/Sift/Features/Files/FilesView.swift
++++ b/Sift/Features/Files/FilesView.swift
+@@ -22,8 +22,8 @@ struct FilesView: View {
+                             VStack(spacing: 16) {
+                                 EmptyState(
+                                     symbol: "folder",
+-                                    title: "No files chosen",
+-                                    message: "Use the picker to add large downloads, archives, exports or old documents."
++                                    title: String(localized: "No files chosen"),
++                                    message: String(localized: "Use the picker to add large downloads, archives, exports or old documents.")
+                                 )
+                                 Button("Choose files") { showPicker = true }
+                                     .buttonStyle(SecondaryButtonStyle())
+@@ -36,7 +36,7 @@ struct FilesView: View {
+                                 Text(Format.count(model.files.count, "file"))
+                                     .font(Typo.headline)
+                                     .foregroundStyle(Theme.ink)
+-                                Text(Format.bytes(model.files.reduce(0) { $0 + $1.bytes }) + " chosen")
++                                Text(String(localized: "\(Format.bytes(model.files.reduce(0) { $0 + $1.bytes })) chosen"))
+                                     .font(Typo.footnote)
+                                     .foregroundStyle(Theme.secondaryInk)
+                             }
+@@ -85,10 +85,10 @@ struct FilesView: View {
+                 SelectionBar(
+                     count: model.selected.count,
+                     bytes: model.selectedBytes,
+-                    actionTitle: "Delete files",
++                    actionTitle: String(localized: "Delete files"),
+                     action: { showDeleteConfirm = true },
+                     isBusy: model.isDeleting,
+-                    note: "Files are removed from their folder. There is no Trash in Sift."
++                    note: String(localized: "Files are removed from their folder. There is no Trash in Sift.")
+                 )
+             }
+         }
+@@ -105,13 +105,13 @@ struct FilesView: View {
+             }
+         }
+         .alert("Delete selected files?", isPresented: $showDeleteConfirm) {
+-            Button("Cancel", role: .cancel) {}
+-            Button("Delete", role: .destructive) { model.deleteSelected() }
++            Button(String(localized: "Cancel"), role: .cancel) {}
++            Button(String(localized: "Delete"), role: .destructive) { model.deleteSelected() }
+         } message: {
+             Text("This removes \(Format.count(model.selected.count, "file")) (\(Format.bytes(model.selectedBytes))) from their folders. It cannot be undone inside Sift.")
+         }
+         .alert(
+-            "Could not finish",
++            String(localized: "Could not finish"),
+             isPresented: Binding(
+                 get: { model.errorMessage != nil },
+                 set: { if !$0 { model.errorMessage = nil } }
+@@ -142,7 +142,7 @@ struct FilesView: View {
+                             .foregroundStyle(Theme.ink)
+                             .lineLimit(2)
+                             .multilineTextAlignment(.leading)
+-                        Text(file.bytes > 0 ? Format.bytes(file.bytes) : "Size unavailable")
++                        Text(file.bytes > 0 ? Format.bytes(file.bytes) : String(localized: "Size unavailable"))
+                             .font(Typo.footnote).monospacedDigit()
+                             .foregroundStyle(Theme.secondaryInk)
+                     }
+diff --git a/Sift/Features/Home/HomeView.swift b/Sift/Features/Home/HomeView.swift
+index a6162d0..4f5c096 100644
+--- a/Sift/Features/Home/HomeView.swift
++++ b/Sift/Features/Home/HomeView.swift
+@@ -8,17 +8,17 @@ enum ReviewCategory: String, Hashable {
+ 
+     var title: String {
+         switch self {
+-        case .screenshots: return "Screenshots"
+-        case .blurry: return "Blurry photos"
+-        case .largeFiles: return "Large files"
++        case .screenshots: return String(localized: "Screenshots")
++        case .blurry: return String(localized: "Blurry photos")
++        case .largeFiles: return String(localized: "Large files")
+         }
+     }
+ 
+     var subtitle: String {
+         switch self {
+-        case .screenshots: return "Old tickets, chats and receipts."
+-        case .blurry: return "Soft shots that rarely get a second look."
+-        case .largeFiles: return "Photos and videos over 25 MB."
++        case .screenshots: return String(localized: "Old tickets, chats and receipts.")
++        case .blurry: return String(localized: "Soft shots that rarely get a second look.")
++        case .largeFiles: return String(localized: "Photos and videos over 25 MB.")
+         }
+     }
+ }
+@@ -148,7 +148,7 @@ struct HomeView: View {
+                 if stage == .finished { measureStorage() }
+             }
+             .alert(
+-                "Something went wrong",
++                String(localized: "Something went wrong"),
+                 isPresented: Binding(
+                     get: { engine.errorMessage != nil },
+                     set: { if !$0 { engine.dismissError() } }
+@@ -165,9 +165,9 @@ struct HomeView: View {
+     private var photosOffCard: some View {
+         PermissionState(
+             symbol: "photo.on.rectangle.angled",
+-            title: "Your library is out of reach",
+-            message: "Sift needs access to your photos to find duplicates and screenshots. Nothing leaves this iPhone.",
+-            primaryTitle: "Open Settings",
++            title: String(localized: "Your library is out of reach"),
++            message: String(localized: "Sift needs access to your photos to find duplicates and screenshots. Nothing leaves this iPhone."),
++            primaryTitle: String(localized: "Open Settings"),
+             primaryAction: openSettings
+         )
+     }
+@@ -175,10 +175,10 @@ struct HomeView: View {
+     private var limitedCard: some View {
+         PermissionState(
+             symbol: "photo.badge.plus",
+-            title: "Only some photos are shared",
+-            message: "Sift can only tidy what it can see. Select your full library, or choose the albums you want to clean.",
+-            primaryTitle: "Select more photos",
+-            secondaryTitle: "Open Settings",
++            title: String(localized: "Only some photos are shared"),
++            message: String(localized: "Sift can only tidy what it can see. Select your full library, or choose the albums you want to clean."),
++            primaryTitle: String(localized: "Select more photos"),
++            secondaryTitle: String(localized: "Open Settings"),
+             primaryAction: {
+                 PhotoLibraryService.presentLimitedPicker()
+             },
+@@ -240,11 +240,11 @@ struct HomeView: View {
+ 
+             StatPill(
+                 value: engine.report.map { Format.bytes($0.totalLibraryBytes) } ?? "—",
+-                label: "Photos & videos"
++                label: String(localized: "Photos & videos")
+             )
+             StatPill(
+-                value: engine.report.map { Format.count($0.totalAssetCount, "item") } ?? "Not scanned",
+-                label: "Library"
++                value: engine.report.map { Format.count($0.totalAssetCount, String(localized: "item") : ?? "Not scanned",
++                label: String(localized: "Library")
+             )
+         }
+         .frame(maxWidth: .infinity, alignment: .leading)
+@@ -258,7 +258,7 @@ struct HomeView: View {
+                 HStack(spacing: 9) {
+                     Image(systemName: "magnifyingglass")
+                         .font(Typo.bodySemibold)
+-                    Text(engine.report == nil ? "Scan my iPhone" : "Scan again")
++                    Text(engine.report == nil ? String(localized: "Scan my iPhone") : "Scan again")
+                 }
+             }
+             .buttonStyle(PrimaryButtonStyle())
+@@ -273,7 +273,7 @@ struct HomeView: View {
+     private func resultsSection(_ report: ScanReport) -> some View {
+         VStack(spacing: 12) {
+             SectionHeader(
+-                title: "Found",
++                title: String(localized: "Found"),
+                 detail: Format.bytes(report.potentialBytes)
+             )
+ 
+@@ -282,7 +282,7 @@ struct HomeView: View {
+                     row(
+                         route: .review(.screenshots),
+                         symbol: "camera.viewfinder",
+-                        title: "Screenshots",
++                        title: String(localized: "Screenshots"),
+                         detail: Format.count(report.screenshots.count, "screenshot"),
+                         value: Format.bytes(report.screenshots.reduce(0) { $0 + $1.sizeBytes })
+                     )
+@@ -290,23 +290,23 @@ struct HomeView: View {
+                     row(
+                         route: .similar(.exact),
+                         symbol: "photo.on.rectangle.angled",
+-                        title: "Duplicates",
+-                        detail: Format.count(report.duplicateGroups.count, "group"),
++                        title: String(localized: "Duplicates"),
++                        detail: Format.count(report.duplicateGroups.count, String(localized: "group"),
+                         value: Format.bytes(report.duplicateGroups.reduce(0) { $0 + $1.redundantBytes })
+                     )
+                     rowDivider
+                     row(
+                         route: .similar(.similar),
+                         symbol: "square.stack.3d.up",
+-                        title: "Similar photos",
+-                        detail: Format.count(report.similarGroups.count, "group"),
++                        title: String(localized: "Similar photos"),
++                        detail: Format.count(report.similarGroups.count, String(localized: "group"),
+                         value: Format.bytes(report.similarGroups.reduce(0) { $0 + $1.redundantBytes })
+                     )
+                     rowDivider
+                     row(
+                         route: .review(.blurry),
+                         symbol: "camera.filters",
+-                        title: "Blurry photos",
++                        title: String(localized: "Blurry photos"),
+                         detail: Format.count(report.blurry.count, "photo"),
+                         value: Format.bytes(report.blurry.reduce(0) { $0 + $1.sizeBytes })
+                     )
+@@ -314,8 +314,8 @@ struct HomeView: View {
+                     row(
+                         route: .review(.largeFiles),
+                         symbol: "tray.full",
+-                        title: "Large files",
+-                        detail: Format.count(report.largeFiles.count, "item") + " over 25 MB",
++                        title: String(localized: "Large files"),
++                        detail: String(localized: "\(Format.count(report.largeFiles.count, "item")) over 25 MB"),
+                         value: Format.bytes(report.largeFiles.reduce(0) { $0 + $1.sizeBytes })
+                     )
+                 }
+@@ -331,48 +331,48 @@ struct HomeView: View {
+ 
+     private var toolsSection: some View {
+         VStack(spacing: 12) {
+-            SectionHeader(title: "Go through it")
++            SectionHeader(title: String(localized: "Go through it"))
+             Card(padding: 0) {
+                 VStack(spacing: 0) {
+                     row(
+                         route: .health,
+                         symbol: "waveform.path.ecg",
+-                        title: "Phone health",
+-                        detail: "Free space, heat and battery — what iOS really reports",
++                        title: String(localized: "Phone health"),
++                        detail: String(localized: "Free space, heat and battery — what iOS really reports"),
+                         value: nil
+                     )
+                     rowDivider
+                     row(
+                         route: .swipe,
+                         symbol: "hand.draw",
+-                        title: "Swipe review",
+-                        detail: "Keep or delete, one at a time",
++                        title: String(localized: "Swipe review"),
++                        detail: String(localized: "Keep or delete, one at a time"),
+                         value: nil
+                     )
+                     rowDivider
+                     row(
+                         route: .files,
+                         symbol: "folder",
+-                        title: "Files & documents",
+-                        detail: "Pick big files from On My iPhone or iCloud Drive",
++                        title: String(localized: "Files & documents"),
++                        detail: String(localized: "Pick big files from On My iPhone or iCloud Drive"),
+                         value: nil
+                     )
+                     rowDivider
+                     row(
+                         route: .contacts,
+                         symbol: "person.2",
+-                        title: "Duplicate contacts",
++                        title: String(localized: "Duplicate contacts"),
+                         detail: engine.contactsLoaded
+                             ? Format.count(engine.contactGroups.count, "group")
+-                            : "Find and merge repeated cards",
++                            : String(localized: "Find and merge repeated cards"),
+                         value: nil
+                     )
+                     rowDivider
+                     row(
+                         route: .systemData,
+                         symbol: "internaldrive",
+-                        title: "System data",
+-                        detail: "What iOS lets you do — and what it doesn't",
++                        title: String(localized: "System data"),
++                        detail: String(localized: "What iOS lets you do — and what it doesn't"),
+                         value: nil
+                     )
+                 }
+@@ -390,7 +390,7 @@ struct HomeView: View {
+                 .foregroundStyle(Theme.secondaryInk)
+                 .accessibilityLabel("Sift")
+                 .frame(maxWidth: .infinity, alignment: .leading)
+-            Label("Everything stays on this iPhone.", systemImage: "lock.shield")
++            Label(String(localized: "Everything stays on this iPhone.") : systemImage: "lock.shield")
+                 .font(Typo.footnoteMedium)
+                 .foregroundStyle(Theme.secondaryInk)
+             Text("FREE · OPEN SOURCE · MADE IN BIELEFELD")
+@@ -399,7 +399,7 @@ struct HomeView: View {
+                 .foregroundStyle(Theme.tertiaryInk)
+                 .multilineTextAlignment(.center)
+             if let url = URL(string: "https://github.com/ModernAmusements/sift") {
+-                Link("View source", destination: url)
++                Link(String(localized: "View source") : destination: url)
+                     .font(Typo.captionMedium)
+                     .foregroundStyle(Theme.secondaryInk)
+             }
+@@ -464,20 +464,20 @@ struct HomeView: View {
+         if let checkIn {
+             return SpaceLedger.headline(delta: checkIn.delta, since: checkIn.since)
+         }
+-        return storage.map { "\(Format.bytes($0.freeBytes)) free" } ?? "Storage unavailable"
++        return storage.map { String(localized: "\(Format.bytes($0.freeBytes)) free") } ?? String(localized: "Storage unavailable")
+     }
+ 
+     private var checkInDetail: String? {
+         guard let checkIn else {
+-            return storage == nil ? nil : "Baseline saved. Sift shows the real change next time."
++            return storage == nil ? nil : String(localized: "Baseline saved. Sift shows the real change next time.")
+         }
+         if checkIn.delta > 0 {
+             let moved = ledger.movedSince(checkIn.since)
+             return SpaceLedger.detail(delta: checkIn.delta, movedBytes: moved)
+-                ?? "iOS returned space. Sift moved nothing this time."
++                ?? String(localized: "iOS returned space. Sift moved nothing this time.")
+         }
+         if checkIn.delta < 0 {
+-            return "New photos, downloads or app updates."
++            return String(localized: "New photos, downloads or app updates.")
+         }
+         return nil
+     }
+diff --git a/Sift/Features/Onboarding/OnboardingView.swift b/Sift/Features/Onboarding/OnboardingView.swift
+index eb4594d..69570fb 100644
+--- a/Sift/Features/Onboarding/OnboardingView.swift
++++ b/Sift/Features/Onboarding/OnboardingView.swift
+@@ -39,26 +39,26 @@ struct OnboardingView: View {
+                     VStack(spacing: 0) {
+                         feature(
+                             symbol: "camera.viewfinder",
+-                            title: "Screenshots",
+-                            detail: "Tickets, chats and receipts you already used."
++                            title: String(localized: "Screenshots"),
++                            detail: String(localized: "Tickets, chats and receipts you already used.")
+                         )
+                         divider
+                         feature(
+                             symbol: "square.stack.3d.up",
+-                            title: "Duplicates and near-duplicates",
+-                            detail: "Sift keeps the sharpest frame and shows the rest."
++                            title: String(localized: "Duplicates and near-duplicates"),
++                            detail: String(localized: "Sift keeps the sharpest frame and shows the rest.")
+                         )
+                         divider
+                         feature(
+                             symbol: "video",
+-                            title: "Large videos",
+-                            detail: "The clips quietly taking gigabytes."
++                            title: String(localized: "Large videos"),
++                            detail: String(localized: "The clips quietly taking gigabytes.")
+                         )
+                         divider
+                         feature(
+                             symbol: "person.2",
+-                            title: "Duplicate contacts",
+-                            detail: "Merge repeated cards into one clean entry."
++                            title: String(localized: "Duplicate contacts"),
++                            detail: String(localized: "Merge repeated cards into one clean entry.")
+                         )
+                     }
+                     .background(
+@@ -67,7 +67,7 @@ struct OnboardingView: View {
+                     )
+ 
+                     VStack(alignment: .leading, spacing: 10) {
+-                        Label("No account. No ads. No tracking.", systemImage: "lock.shield")
++                        Label(String(localized: "No account. No ads. No tracking.") : systemImage: "lock.shield")
+                             .font(Typo.footnoteMedium)
+                             .foregroundStyle(Theme.ink)
+                         Text("Sift is free and open source. Removals go through Apple's Recently Deleted, so you have 30 days to change your mind.")
+diff --git a/Sift/Features/Proof/ProofView.swift b/Sift/Features/Proof/ProofView.swift
+index 7077cc9..a857dbf 100644
+--- a/Sift/Features/Proof/ProofView.swift
++++ b/Sift/Features/Proof/ProofView.swift
+@@ -43,8 +43,7 @@ struct ProofView: View {
+                             VStack(alignment: .leading, spacing: 14) {
+                                 step(1, "Open Recently Deleted", "Photos → Albums → Utilities → Recently Deleted.")
+                                 step(2, "Select, then Delete All", "iOS keeps deleted photos for 30 days. The space returns when you empty it.")
+-                                step(3, "Come back and check", "Sift measures the volume again and shows what actually came back.")
+-                            }
++                                step(3, "Come back and check", String(localized: "Sift measures the volume again and shows what actually came back."),
+                         }
+ 
+                         VStack(spacing: 10) {
+@@ -110,9 +109,9 @@ struct ProofView: View {
+ 
+     private var explanation: String {
+         if let verifiedBytes, verifiedBytes > 0 {
+-            return "Sift moved \(Format.floorBytes(movedBytes)). iOS returned \(Format.floorBytes(verifiedBytes)) to free space."
++            return String(localized: "Sift moved \(Format.floorBytes(movedBytes)). iOS returned \(Format.floorBytes(verifiedBytes)) to free space.")
+         }
+-        return "Nothing is freed until Recently Deleted is emptied. This is the step every other cleaner leaves out."
++        return String(localized: "Nothing is freed until Recently Deleted is emptied. This is the step every other cleaner leaves out.")
+     }
+ 
+     private func step(_ number: Int, _ title: String, _ detail: String) -> some View {
+diff --git a/Sift/Features/Review/ReviewView.swift b/Sift/Features/Review/ReviewView.swift
+index 3f343fe..5ca8acf 100644
+--- a/Sift/Features/Review/ReviewView.swift
++++ b/Sift/Features/Review/ReviewView.swift
+@@ -30,12 +30,10 @@ struct ReviewView: View {
+     private var emptyState: some View {
+         EmptyState(
+             symbol: category == .largeFiles ? "tray.full" : "checkmark.circle",
+-            title: "Nothing here",
++            title: String(localized: "Nothing here"),
+             message: category == .screenshots
+-                ? "No screenshots in the photos Sift can see."
+-                : category == .blurry
+-                ? "No soft shots worth another look."
+-                : "No photos or videos over 25 MB."
++                ? String(localized: "No screenshots in the photos Sift can see.") : category == .blurry
++                ? String(localized: "No soft shots worth another look.") : "No photos or videos over 25 MB."
+         )
+         .padding(.horizontal, Theme.margin)
+     }
+@@ -103,15 +101,15 @@ struct ReviewView: View {
+                 SelectionBar(
+                     count: selected.count,
+                     bytes: selectedBytes,
+-                    actionTitle: "Move to Recently Deleted",
++                    actionTitle: String(localized: "Move to Recently Deleted"),
+                     action: deleteSelected,
+                     isBusy: isDeleting,
+-                    note: "Recoverable from Recently Deleted for 30 days."
++                    note: String(localized: "Recoverable from Recently Deleted for 30 days.")
+                 )
+             }
+         }
+         .alert(
+-            "Something went wrong",
++            String(localized: "Something went wrong"),
+             isPresented: Binding(
+                 get: { engine.errorMessage != nil },
+                 set: { if !$0 { engine.dismissError() } }
+@@ -134,14 +132,14 @@ struct ReviewView: View {
+                     .foregroundStyle(Theme.ink)
+                     .contentTransition(.numericText())
+                     .animation(.snappy, value: assets.count)
+-                Text(Format.bytes(assets.reduce(0) { $0 + $1.sizeBytes }) + " in total")
++                Text(String(localized: "\(Format.bytes(assets.reduce(0) { $0 + $1.sizeBytes })) in total"))
+                     .font(Typo.footnote)
+                     .foregroundStyle(Theme.secondaryInk)
+                     .contentTransition(.numericText())
+                     .animation(.snappy, value: assets.reduce(0) { $0 + $1.sizeBytes })
+             }
+             Spacer()
+-            Button(selected.isEmpty ? "Select all" : "Deselect all") {
++            Button(selected.isEmpty ? String(localized: "Select all") : String(localized: "Deselect all")) {
+                 if selected.isEmpty {
+                     selectAll()
+                 } else {
+diff --git a/Sift/Features/Settings/SettingsView.swift b/Sift/Features/Settings/SettingsView.swift
+index fc5cd15..fd21d70 100644
+--- a/Sift/Features/Settings/SettingsView.swift
++++ b/Sift/Features/Settings/SettingsView.swift
+@@ -91,9 +91,9 @@ struct SettingsView: View {
+ 
+     private var reclaimedText: String {
+         guard ledger.verifiedTotal > 0, let since = ledger.verifiedSince else {
+-            return "Nothing verified yet"
++            return String(localized: "Nothing verified yet")
+         }
+-        return "\(Format.floorBytes(ledger.verifiedTotal)) verified since \(Format.shortDay(since))"
++        return String(localized: "\(Format.floorBytes(ledger.verifiedTotal)) verified since \(Format.shortDay(since))")
+     }
+ 
+     private var cacheSection: some View {
+@@ -161,20 +161,20 @@ struct SettingsView: View {
+                 Text(PhotoLibraryService.authorizationCopy)
+                     .foregroundStyle(Theme.secondaryInk)
+             } label: {
+-                Label("Photos", systemImage: "photo.on.rectangle")
++                Label(String(localized: "Photos") : systemImage: "photo.on.rectangle")
+             }
+ 
+             LabeledContent {
+                 Text(contactsText)
+                     .foregroundStyle(Theme.secondaryInk)
+             } label: {
+-                Label("Contacts", systemImage: "person.2")
++                Label(String(localized: "Contacts") : systemImage: "person.2")
+             }
+ 
+             Button {
+                 openSettings()
+             } label: {
+-                Label("Open iOS Settings", systemImage: "arrow.up.right.square")
++                Label(String(localized: "Open iOS Settings") : systemImage: "arrow.up.right.square")
+             }
+         } header: {
+             Text("Permissions")
+@@ -236,7 +236,7 @@ struct SettingsView: View {
+                 }
+                 if let license = URL(string: "\(repository)/blob/main/LICENSE") {
+                     Link(destination: license) {
+-                        LabeledContent("License", value: "MIT")
++                        LabeledContent(String(localized: "License") : value: "MIT")
+                     }
+                 }
+             }
+@@ -271,7 +271,7 @@ struct SettingsView: View {
+ 
+     private var resetSection: some View {
+         Section {
+-            Button("Clear scan results", role: .destructive) {
++            Button(String(localized: "Clear scan results"), role: .destructive) {
+                 activeAlert = .clearResults
+             }
+             .disabled(engine.report == nil && engine.contactGroups.isEmpty)
+@@ -279,22 +279,22 @@ struct SettingsView: View {
+     }
+ 
+     private var similarityLabel: String {
+-        if similarity < 0.13 { return "Stricter" }
+-        if similarity > 0.19 { return "Broader" }
+-        return "Balanced"
++        if similarity < 0.13 { return String(localized: "Stricter") }
++        if similarity > 0.19 { return String(localized: "Broader") }
++        return String(localized: "Balanced")
+     }
+ 
+     private var contactsText: String {
+         if #available(iOS 18.0, *), contactStatus == .limited {
+-            return "Limited access"
++            return String(localized: "Limited access")
+         }
+         switch contactStatus {
+-        case .authorized: return "Full access"
+-        case .denied: return "Not allowed"
+-        case .restricted: return "Restricted"
+-        case .notDetermined: return "Not requested"
+-        case .limited: return "Limited access"
+-        @unknown default: return "Unknown"
++        case .authorized: return String(localized: "Full access")
++        case .denied: return String(localized: "Not allowed")
++        case .restricted: return String(localized: "Restricted")
++        case .notDetermined: return String(localized: "Not requested")
++        case .limited: return String(localized: "Limited access")
++        @unknown default: return String(localized: "Unknown")
+         }
+     }
+ 
+diff --git a/Sift/Features/Similar/SimilarView.swift b/Sift/Features/Similar/SimilarView.swift
+index 9d10dcd..9726d87 100644
+--- a/Sift/Features/Similar/SimilarView.swift
++++ b/Sift/Features/Similar/SimilarView.swift
+@@ -28,18 +28,16 @@ struct SimilarView: View {
+             if groups.isEmpty {
+                 EmptyState(
+                     symbol: "square.stack.3d.up",
+-                    title: mode == .exact ? "No exact duplicates" : "No similar photos",
++                    title: mode == .exact ? String(localized: "No exact duplicates") : "No similar photos",
+                     message: mode == .exact
+-                        ? "Sift compares a fingerprint of every photo on-device."
+-                        : "Nothing looked like a second take. That is a good thing."
++                        ? String(localized: "Sift compares a fingerprint of every photo on-device.") : String(localized: "Nothing looked like a second take. That is a good thing.")
+                 )
+                 .padding(.horizontal, Theme.margin)
+             } else {
+                 ScrollView {
+                     VStack(alignment: .leading, spacing: 16) {
+                         Text(mode == .exact
+-                             ? "The same frame saved more than once. Sift keeps the sharpest copy."
+-                             : "Shots from the same day that look alike. Keep the best, review the rest.")
++                             ? String(localized: "The same frame saved more than once. Sift keeps the sharpest copy.") : String(localized: "Shots from the same day that look alike. Keep the best, review the rest."))
+                             .font(Typo.subheadline)
+                             .foregroundStyle(Theme.secondaryInk)
+                             .fixedSize(horizontal: false, vertical: true)
+@@ -75,7 +73,7 @@ struct SimilarView: View {
+                 .scrollIndicators(.hidden)
+             }
+         }
+-        .navigationTitle(mode == .exact ? "Duplicates" : "Similar photos")
++        .navigationTitle(mode == .exact ? String(localized: "Duplicates") : String(localized: "Similar photos"))
+         .navigationBarTitleDisplayMode(.inline)
+         .toolbar(.visible, for: .navigationBar)
+         .safeAreaInset(edge: .bottom) {
+@@ -83,15 +81,15 @@ struct SimilarView: View {
+                 SelectionBar(
+                     count: selected.count,
+                     bytes: selectedBytes,
+-                    actionTitle: "Move to Recently Deleted",
++                    actionTitle: String(localized: "Move to Recently Deleted"),
+                     action: deleteSelected,
+                     isBusy: isDeleting,
+-                    note: "Recoverable from Recently Deleted for 30 days."
++                    note: String(localized: "Recoverable from Recently Deleted for 30 days.")
+                 )
+             }
+         }
+         .alert(
+-            "Something went wrong",
++            String(localized: "Something went wrong"),
+             isPresented: Binding(
+                 get: { engine.errorMessage != nil },
+                 set: { if !$0 { engine.dismissError() } }
+@@ -128,7 +126,7 @@ struct SimilarView: View {
+                             .foregroundStyle(Theme.secondaryInk)
+                     }
+                     Spacer()
+-                    Text(mode == .exact ? "Duplicate" : "Similar")
++                    Text(mode == .exact ? String(localized: "Duplicate") : "Similar")
+                         .font(Typo.captionSemibold)
+                         .foregroundStyle(Theme.secondaryInk)
+                         .padding(.horizontal, 10)
+diff --git a/Sift/Features/Swipe/SwipeView.swift b/Sift/Features/Swipe/SwipeView.swift
+index 0613a9a..90b886a 100644
+--- a/Sift/Features/Swipe/SwipeView.swift
++++ b/Sift/Features/Swipe/SwipeView.swift
+@@ -37,8 +37,8 @@ struct SwipeView: View {
+             if assets.isEmpty {
+                 EmptyState(
+                     symbol: "hand.draw",
+-                    title: "Nothing to swipe",
+-                    message: "Run a scan first, or there are no screenshots, blurry photos or duplicates to review."
++                    title: String(localized: "Nothing to swipe"),
++                    message: String(localized: "Run a scan first, or there are no screenshots, blurry photos or duplicates to review.")
+                 )
+                 .padding(.horizontal, Theme.margin)
+             } else if index >= assets.count {
+@@ -72,15 +72,15 @@ struct SwipeView: View {
+                 SelectionBar(
+                     count: toDelete.count,
+                     bytes: queuedBytes,
+-                    actionTitle: "Move to Recently Deleted",
++                    actionTitle: String(localized: "Move to Recently Deleted"),
+                     action: commit,
+                     isBusy: isDeleting,
+-                    note: "Recoverable from Recently Deleted for 30 days."
++                    note: String(localized: "Recoverable from Recently Deleted for 30 days.")
+                 )
+             }
+         }
+         .alert(
+-            "Something went wrong",
++            String(localized: "Something went wrong"),
+             isPresented: Binding(
+                 get: { engine.errorMessage != nil },
+                 set: { if !$0 { engine.dismissError() } }
+@@ -104,7 +104,7 @@ struct SwipeView: View {
+                     Button {
+                         undo()
+                     } label: {
+-                        Label("Undo", systemImage: "arrow.uturn.backward")
++                        Label(String(localized: "Undo") : systemImage: "arrow.uturn.backward")
+                             .font(Typo.footnoteMedium)
+                             .foregroundStyle(Theme.ink)
+                     }
+@@ -161,10 +161,10 @@ struct SwipeView: View {
+     private var controls: some View {
+         VStack(spacing: 14) {
+             HStack(spacing: 28) {
+-                controlButton(symbol: "xmark", label: "Delete", filled: false) {
++                controlButton(symbol: "xmark", label: String(localized: "Delete"), filled: false) {
+                     decide(delete: true)
+                 }
+-                controlButton(symbol: "checkmark", label: "Keep", filled: true) {
++                controlButton(symbol: "checkmark", label: String(localized: "Keep"), filled: true) {
+                     decide(delete: false)
+                 }
+             }
+@@ -201,10 +201,10 @@ struct SwipeView: View {
+         VStack(spacing: 20) {
+             EmptyState(
+                 symbol: "checkmark.circle",
+-                title: "That is everything",
++                title: String(localized: "That is everything"),
+                 message: kept == 0 && toDelete.isEmpty
+-                    ? "You went through \(assets.count) items."
+-                    : "You kept \(kept) and queued \(toDelete.count) for removal."
++                    ? String(localized: "You went through \(assets.count) items.")
++                    : String(localized: "You kept \(kept) and queued \(toDelete.count) for removal.")
+             )
+ 
+             if !toDelete.isEmpty {
+@@ -322,7 +322,7 @@ private struct SwipeCard: View {
+                 VStack {
+                     HStack {
+                         if showsDelete {
+-                            Label("Delete", systemImage: "xmark")
++                            Label(String(localized: "Delete") : systemImage: "xmark")
+                                 .font(Typo.subheadlineSemibold)
+                                 .foregroundStyle(Theme.background)
+                                 .padding(.horizontal, 14)
+@@ -332,7 +332,7 @@ private struct SwipeCard: View {
+                         }
+                         Spacer()
+                         if showsKeep {
+-                            Label("Keep", systemImage: "checkmark")
++                            Label(String(localized: "Keep") : systemImage: "checkmark")
+                                 .font(Typo.subheadlineSemibold)
+                                 .foregroundStyle(Theme.background)
+                                 .padding(.horizontal, 14)
+@@ -348,7 +348,7 @@ private struct SwipeCard: View {
+                 VStack {
+                     Spacer()
+                     HStack {
+-                        Text("\(asset.isScreenshot ? "Screenshot" : asset.isVideo ? "Video" : "Photo") · \(Format.date(asset.creationDate)) · \(asset.sizeText)")
++                        Text("\(asset.isScreenshot ? String(localized: "Screenshot") : asset.isVideo ? String(localized: "Video") : String(localized: "Photo")) · \(Format.date(asset.creationDate)) · \(asset.sizeText)")
+                             .font(Typo.caption).monospacedDigit()
+                             .foregroundStyle(.white)
+                             .lineLimit(1)
+@@ -371,7 +371,7 @@ private struct SwipeCard: View {
+             )
+         }
+         .accessibilityElement(children: .ignore)
+-        .accessibilityLabel("\(asset.isScreenshot ? "Screenshot" : "Photo"), \(Format.date(asset.creationDate)), \(asset.sizeText)")
++        .accessibilityLabel("\(asset.isScreenshot ? String(localized: "Screenshot") : String(localized: "Photo")), \(Format.date(asset.creationDate)), \(asset.sizeText)")
+         .accessibilityHint("Swipe left to delete, right to keep, or use the buttons below.")
+     }
+ }
+diff --git a/Sift/Features/System/SystemDataView.swift b/Sift/Features/System/SystemDataView.swift
+index aa71f17..cdc1e5c 100644
+--- a/Sift/Features/System/SystemDataView.swift
++++ b/Sift/Features/System/SystemDataView.swift
+@@ -2,14 +2,14 @@ import SwiftUI
+ 
+ struct SystemDataView: View {
+     private let steps: [(String, String)] = [
+-        ("Restart your iPhone", "A restart clears temporary system state that no app can reach."),
+-        ("Update iOS", "Settings → General → Software Update. Newer builds often reclaim stale system data."),
+-        ("Offload unused apps", "Settings → General → iPhone Storage. Offloading keeps documents while removing the app binary."),
+-        ("Review Messages", "Large photos and videos in conversations live inside Messages, not Photos."),
+-        ("Clear Safari data", "Settings → Safari → Clear History and Website Data."),
+-        ("Empty Recently Deleted", "Photos → Albums → Recently Deleted. This is where Sift's removals wait for 30 days."),
+-        ("Remove downloads", "Music, Podcasts and TV keep their own offline files. Remove what you no longer play."),
+-        ("Delete big files", "Use Sift's Files tool to remove exports, archives and downloads from On My iPhone or iCloud Drive.")
++        (String(localized: "Restart your iPhone") : String(localized: "A restart clears temporary system state that no app can reach."),
++        (String(localized: "Update iOS") : String(localized: "Settings → General → Software Update. Newer builds often reclaim stale system data."),
++        (String(localized: "Offload unused apps") : String(localized: "Settings → General → iPhone Storage. Offloading keeps documents while removing the app binary."),
++        (String(localized: "Review Messages") : String(localized: "Large photos and videos in conversations live inside Messages, not Photos."),
++        (String(localized: "Clear Safari data") : String(localized: "Settings → Safari → Clear History and Website Data."),
++        (String(localized: "Empty Recently Deleted") : String(localized: "Photos → Albums → Recently Deleted. This is where Sift's removals wait for 30 days."),
++        (String(localized: "Remove downloads") : String(localized: "Music, Podcasts and TV keep their own offline files. Remove what you no longer play."),
++        (String(localized: "Delete big files") : "Use Sift's Files tool to remove exports, archives and downloads from On My iPhone or iCloud Drive.")
+     ]
+ 
+     var body: some View {
+@@ -20,7 +20,7 @@ struct SystemDataView: View {
+                 VStack(alignment: .leading, spacing: 18) {
+                     Card {
+                         VStack(alignment: .leading, spacing: 12) {
+-                            Label("Why Sift can't clear it for you", systemImage: "lock.shield")
++                            Label(String(localized: "Why Sift can't clear it for you") : systemImage: "lock.shield")
+                                 .font(Typo.headline)
+                                 .foregroundStyle(Theme.ink)
+                             Text("iOS sandboxes every app. No third-party app can read or delete another app's cache, system caches or “other” storage. Apps that claim to do it are guessing or misleading you. Sift will not.")
+@@ -30,7 +30,7 @@ struct SystemDataView: View {
+                         }
+                     }
+ 
+-                    SectionHeader(title: "What you can do")
++                    SectionHeader(title: String(localized: "What you can do"))
+ 
+                     Card(padding: 0) {
+                         VStack(spacing: 0) {
+diff --git a/Sift/Models/Format.swift b/Sift/Models/Format.swift
+index f1af4d2..3dff0c2 100644
+--- a/Sift/Models/Format.swift
++++ b/Sift/Models/Format.swift
+@@ -19,13 +19,14 @@ enum Format {
+     }
+ 
+     static func count(_ value: Int, _ singular: String, _ plural: String? = nil) -> String {
+-        "\(value) \(value == 1 ? singular : (plural ?? singular + "s"))"
++        let unit = value == 1 ? singular : (plural ?? singular + "s")
++        return "\(value) \(String(localized: String.LocalizationValue(unit)))"
+     }
+ 
+     /// Size for anything the user compares against reality. Rounds **down**, never up:
+     /// 3.24 GB reads as "3.2 GB", 999.9 MB as "999 MB", 14.9 GB as "14 GB".
+     static func floorBytes(_ value: Int64) -> String {
+-        guard value > 0 else { return "0 bytes" }
++        guard value > 0 else { return String(localized: "0 bytes") }
+         if value < 1_000 { return "\(value) B" }
+         if value < 1_000_000 { return "\(value / 1000) KB" }
+         if value < 1_000_000_000 { return "\(value / 1_000_000) MB" }
+@@ -43,8 +44,8 @@ enum Format {
+ 
+     private static let shortDayFormatter: DateFormatter = {
+         let formatter = DateFormatter()
+-        formatter.locale = Locale(identifier: "en_US_POSIX")
+-        formatter.dateFormat = "EEE d MMM"
++        formatter.locale = Locale(identifier: "zh_Hans")
++        formatter.dateFormat = "M月d日 EEE"
+         return formatter
+     }()
+ 
+@@ -60,7 +61,7 @@ enum Format {
+     }
+ 
+     static func date(_ date: Date?) -> String {
+-        guard let date else { return "Date unknown" }
++        guard let date else { return String(localized: "Date unknown") }
+         return date.formatted(.dateTime.day().month(.abbreviated).year())
+     }
+ }
+@@ -87,6 +88,6 @@ enum ContactNormalizer {
+     static func displayName(given: String, family: String, organization: String) -> String {
+         let person = [given, family].filter { !$0.isEmpty }.joined(separator: " ")
+         if !person.isEmpty { return person }
+-        return organization.isEmpty ? "No name" : organization
++        return organization.isEmpty ? String(localized: "No name") : organization
+     }
+ }
+diff --git a/Sift/Models/HealthReading.swift b/Sift/Models/HealthReading.swift
+index 6d74ff6..1fa1668 100644
+--- a/Sift/Models/HealthReading.swift
++++ b/Sift/Models/HealthReading.swift
+@@ -36,9 +36,9 @@ enum Headroom: Equatable {
+     /// One word, so the row never depends on colour alone.
+     var word: String {
+         switch self {
+-        case .critical: return "Critical"
+-        case .tight: return "Tight"
+-        case .comfortable: return "Fine"
++        case .critical: return String(localized: "Critical")
++        case .tight: return String(localized: "Tight")
++        case .comfortable: return String(localized: "Fine")
+         }
+     }
+ }
+@@ -58,11 +58,11 @@ enum HealthReading {
+         let level = Headroom.level(freeBytes: freeBytes)
+         let free = Format.bytes(freeBytes)
+         let total = totalBytes > 0 ? Format.bytes(totalBytes) : nil
+-        let amount = total.map { "\(free) of \($0)" } ?? free
++        let amount = total.map { String(localized: "\(free) of \($0)") } ?? free
+         rows.append(
+             HealthRow(
+                 kind: .headroom,
+-                title: "Free space",
++                title: String(localized: "Free space"),
+                 value: level == .comfortable ? amount : "\(amount) · \(level.word)",
+                 note: headroomNote(level),
+                 isNotable: level != .comfortable
+@@ -72,9 +72,9 @@ enum HealthReading {
+         rows.append(
+             HealthRow(
+                 kind: .lowPowerMode,
+-                title: "Low Power Mode",
+-                value: lowPowerMode ? "On" : "Off",
+-                note: lowPowerMode ? "iOS is holding back background work to save battery." : nil,
++                title: String(localized: "Low Power Mode"),
++                value: lowPowerMode ? String(localized: "On") : String(localized: "Off"),
++                note: lowPowerMode ? String(localized: "iOS is holding back background work to save battery.") : nil,
+                 isNotable: lowPowerMode
+             )
+         )
+@@ -82,7 +82,7 @@ enum HealthReading {
+         rows.append(
+             HealthRow(
+                 kind: .thermal,
+-                title: "Temperature",
++                title: String(localized: "Temperature"),
+                 value: thermalWord(thermalState),
+                 note: thermalNote(thermalState),
+                 isNotable: thermalState == .serious || thermalState == .critical
+@@ -93,9 +93,9 @@ enum HealthReading {
+             rows.append(
+                 HealthRow(
+                     kind: .library,
+-                    title: "Photos",
++                    title: String(localized: "Photos"),
+                     value: "\(Format.bytes(libraryBytes)) · \(Format.count(libraryAssetCount, "item"))",
+-                    note: "Screenshots and repeat shots are usually the easy part.",
++                    note: String(localized: "Screenshots and repeat shots are usually the easy part."),
+                     isNotable: false
+                 )
+             )
+@@ -104,9 +104,9 @@ enum HealthReading {
+         rows.append(
+             HealthRow(
+                 kind: .battery,
+-                title: "Battery health",
+-                value: "In Settings",
+-                note: "Sift cannot read it: iOS has no public API. Settings → Battery → Battery Health & Charging.",
++                title: String(localized: "Battery health"),
++                value: String(localized: "In Settings"),
++                note: String(localized: "Sift cannot read it: iOS has no public API. Settings → Battery → Battery Health & Charging."),
+                 isNotable: false
+             )
+         )
+@@ -117,9 +117,9 @@ enum HealthReading {
+     static func headroomNote(_ level: Headroom) -> String? {
+         switch level {
+         case .critical:
+-            return "iOS needs working room. Below about 1 GB the camera can refuse to save and updates stall."
++            return String(localized: "iOS needs working room. Below about 1 GB the camera can refuse to save and updates stall.")
+         case .tight:
+-            return "Below about 5 GB iOS has little room to work with."
++            return String(localized: "Below about 5 GB iOS has little room to work with.")
+         case .comfortable:
+             return nil
+         }
+@@ -127,18 +127,18 @@ enum HealthReading {
+ 
+     static func thermalWord(_ state: ProcessInfo.ThermalState) -> String {
+         switch state {
+-        case .nominal: return "Normal"
+-        case .fair: return "Warm"
+-        case .serious: return "Hot"
+-        case .critical: return "Very hot"
+-        @unknown default: return "Unknown"
++        case .nominal: return String(localized: "Normal")
++        case .fair: return String(localized: "Warm")
++        case .serious: return String(localized: "Hot")
++        case .critical: return String(localized: "Very hot")
++        @unknown default: return String(localized: "Unknown")
+         }
+     }
+ 
+     static func thermalNote(_ state: ProcessInfo.ThermalState) -> String? {
+         switch state {
+         case .nominal, .fair: return nil
+-        case .serious, .critical: return "iOS is limiting performance while the phone is warm."
++        case .serious, .critical: return String(localized: "iOS is limiting performance while the phone is warm.")
+         @unknown default: return nil
+         }
+     }
+diff --git a/Sift/Models/Models.swift b/Sift/Models/Models.swift
+index c0047e6..08b302b 100644
+--- a/Sift/Models/Models.swift
++++ b/Sift/Models/Models.swift
+@@ -58,7 +58,7 @@ struct ContactRecord: Identifiable, Equatable {
+     var subtitle: String {
+         if let phone = phoneNumbers.first { return phone }
+         if let email = emails.first { return email }
+-        return "No phone or email"
++        return String(localized: "No phone or email")
+     }
+ }
+ 
+diff --git a/Sift/Models/SpaceLedger.swift b/Sift/Models/SpaceLedger.swift
+index c57a88f..a156190 100644
+--- a/Sift/Models/SpaceLedger.swift
++++ b/Sift/Models/SpaceLedger.swift
+@@ -99,11 +99,11 @@ enum SpaceLedger {
+ 
+     static func headline(delta: Int64, since date: Date) -> String {
+         let since = Format.shortDay(date)
+-        guard isReportable(delta) else { return "About the same as last time" }
++        guard isReportable(delta) else { return String(localized: "About the same as last time") }
+         if delta > 0 {
+-            return "\(Format.floorBytes(delta)) came back since \(since)"
++            return String(localized: "\(Format.floorBytes(delta)) came back since \(since)")
+         }
+-        return "\(Format.floorBytes(-delta)) less free space since \(since)"
++        return String(localized: "\(Format.floorBytes(-delta)) less free space since \(since)")
+     }
+ 
+     /// Attribution is only allowed when Sift itself moved the bytes.
+@@ -111,14 +111,14 @@ enum SpaceLedger {
+         guard delta > 0, let movedBytes, movedBytes > 0 else { return nil }
+         let credited = min(delta, movedBytes)
+         guard isReportable(credited) else { return nil }
+-        return "\(Format.floorBytes(credited)) of that was freed by Sift."
++        return String(localized: "\(Format.floorBytes(credited)) of that was freed by Sift.")
+     }
+ 
+     /// Never claims a freed number before the system has handed the space back.
+     static func proofHeadline(moved: Int64, verified: Int64?) -> String {
+         guard let verified, verified > 0, isReportable(verified) else {
+-            return "Moved \(Format.floorBytes(moved)). Freed so far: 0 bytes."
++            return String(localized: "Moved \(Format.floorBytes(moved)). Freed so far: 0 bytes.")
+         }
+-        return "Verified: \(Format.floorBytes(min(verified, moved))) freed."
++        return String(localized: "Verified: \(Format.floorBytes(min(verified, moved))) freed.")
+     }
+ }
+diff --git a/Sift/Resources/InfoPlist.xcstrings b/Sift/Resources/InfoPlist.xcstrings
+new file mode 100644
+index 0000000..836eefd
+--- /dev/null
++++ b/Sift/Resources/InfoPlist.xcstrings
+@@ -0,0 +1,50 @@
++{
++  "sourceLanguage": "en",
++  "strings": {
++    "NSPhotoLibraryUsageDescription": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 在这台 iPhone 上读取你的图库，查找截图、重复照片、模糊照片和大文件。不会上传任何东西。"
++          }
++        }
++      }
++    },
++    "NSPhotoLibraryAddUsageDescription": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 需要访问你的图库，把你选中的项目移到「最近删除」。"
++          }
++        }
++      }
++    },
++    "NSContactsUsageDescription": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 在你要求时在这台 iPhone 上查找重复联系人。你的通讯录不会离开这台设备。"
++          }
++        }
++      }
++    },
++    "CFBundleDisplayName": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift"
++          }
++        }
++      }
++    }
++  },
++  "version": "1.0"
++}
+\ No newline at end of file
+diff --git a/Sift/Resources/Localizable.xcstrings b/Sift/Resources/Localizable.xcstrings
+new file mode 100644
+index 0000000..0dd6912
+--- /dev/null
++++ b/Sift/Resources/Localizable.xcstrings
+@@ -0,0 +1,3196 @@
++{
++  "sourceLanguage": "en",
++  "strings": {
++    "A lighter\niPhone.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "让 iPhone\n轻一点。"
++          }
++        }
++      }
++    },
++    "About": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "关于"
++          }
++        }
++      }
++    },
++    "Balanced": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "均衡"
++          }
++        }
++      }
++    },
++    "Best": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "最佳"
++          }
++        }
++      }
++    },
++    "Blurry photos": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "模糊照片"
++          }
++        }
++      }
++    },
++    "Broader": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "更宽松"
++          }
++        }
++      }
++    },
++    "Cancel": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "取消"
++          }
++        }
++      }
++    },
++    "Check again": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "再检查一次"
++          }
++        }
++      }
++    },
++    "Checking access and storage": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "正在检查权限和存储空间"
++          }
++        }
++      }
++    },
++    "Checking contacts": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "正在检查通讯录"
++          }
++        }
++      }
++    },
++    "Choose files": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "选择文件"
++          }
++        }
++      }
++    },
++    "Choose more": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "再选一些"
++          }
++        }
++      }
++    },
++    "Clear": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "清除"
++          }
++        }
++      }
++    },
++    "Clear Safari data": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "清除 Safari 数据"
++          }
++        }
++      }
++    },
++    "Clear cache": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "清除缓存"
++          }
++        }
++      }
++    },
++    "Clear scan results": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "清除扫描结果"
++          }
++        }
++      }
++    },
++    "Clear scan results?": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "清除扫描结果？"
++          }
++        }
++      }
++    },
++    "Close": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "关闭"
++          }
++        }
++      }
++    },
++    "Come back and check": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "回来再检查"
++          }
++        }
++      }
++    },
++    "Contact": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "联系人"
++          }
++        }
++      }
++    },
++    "Contacts": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "通讯录"
++          }
++        }
++      }
++    },
++    "Contacts access is off": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "通讯录权限未开启"
++          }
++        }
++      }
++    },
++    "Could not clear cache": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "无法清除缓存"
++          }
++        }
++      }
++    },
++    "Could not finish": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "未能完成"
++          }
++        }
++      }
++    },
++    "Critical": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "告急"
++          }
++        }
++      }
++    },
++    "Date unknown": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "日期未知"
++          }
++        }
++      }
++    },
++    "Delete": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "删除"
++          }
++        }
++      }
++    },
++    "Delete big files": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "删除大文件"
++          }
++        }
++      }
++    },
++    "Delete selected files?": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "删除所选文件？"
++          }
++        }
++      }
++    },
++    "Deleting removes a file from its folder. iCloud Drive may keep a Recently Deleted copy; files stored locally do not.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "删除会把文件从所在文件夹移除。iCloud 云盘可能保留一份「最近删除」副本；本地文件则不会。"
++          }
++        }
++      }
++    },
++    "Deselect all": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "取消全选"
++          }
++        }
++      }
++    },
++    "Detail": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "详情"
++          }
++        }
++      }
++    },
++    "Done": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "完成"
++          }
++        }
++      }
++    },
++    "Duplicate": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "重复"
++          }
++        }
++      }
++    },
++    "Duplicate contacts": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "重复联系人"
++          }
++        }
++      }
++    },
++    "Duplicates": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "重复照片"
++          }
++        }
++      }
++    },
++    "Duplicates and near-duplicates": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "重复与近似重复照片"
++          }
++        }
++      }
++    },
++    "Duplicates hide in Contacts": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "通讯录里藏着重复联系人"
++          }
++        }
++      }
++    },
++    "Empty Recently Deleted": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "清空「最近删除」"
++          }
++        }
++      }
++    },
++    "Everything stays on this iPhone.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "一切都留在这台 iPhone 上。"
++          }
++        }
++      }
++    },
++    "FREE · OPEN SOURCE · MADE IN BIELEFELD": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "免费 · 开源 · 制作于比勒费尔德"
++          }
++        }
++      }
++    },
++    "Files & documents": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "文件与文档"
++          }
++        }
++      }
++    },
++    "Find duplicate contacts": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "查找重复联系人"
++          }
++        }
++      }
++    },
++    "Find what is safe to remove": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "找出可以安全删除的内容"
++          }
++        }
++      }
++    },
++    "Finding the keepers": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "正在挑出要保留的照片"
++          }
++        }
++      }
++    },
++    "Find the photos, videos and contacts you no longer need. Sift works on this iPhone and never sends anything anywhere.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "找出你不再需要的照片、视频和联系人。Sift 只在这台 iPhone 上工作，绝不把任何东西发出去。"
++          }
++        }
++      }
++    },
++    "Fine": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "充足"
++          }
++        }
++      }
++    },
++    "Folders are not supported. Pick individual files.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "不支持文件夹，请选择单个文件。"
++          }
++        }
++      }
++    },
++    "Found": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "已找到"
++          }
++        }
++      }
++    },
++    "Free space": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "可用空间"
++          }
++        }
++      }
++    },
++    "Freeing space is the one thing here that genuinely helps: iOS needs working room, and a full phone is slower.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "腾出空间是这里真正有帮助的一件事：iOS 需要运转余地，手机塞满了就会变慢。"
++          }
++        }
++      }
++    },
++    "Full access": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "完全访问"
++          }
++        }
++      }
++    },
++    "Get started": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "开始使用"
++          }
++        }
++      }
++    },
++    "Go through it": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "逐项处理"
++          }
++        }
++      }
++    },
++    "Grouping duplicates and similar shots": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "正在把重复和相似照片分组"
++          }
++        }
++      }
++    },
++    "Hot": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "很热"
++          }
++        }
++      }
++    },
++    "If Photos did not open: Photos → Albums → Utilities → Recently Deleted → Select → Delete All.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "如果「照片」没有打开：照片 → 相簿 → 实用工具 → 最近删除 → 选择 → 全部删除。"
++          }
++        }
++      }
++    },
++    "In Settings": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "在「设置」中查看"
++          }
++        }
++      }
++    },
++    "Keep": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "保留"
++          }
++        }
++      }
++    },
++    "Keep or delete, one at a time": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "一张一张，保留或删除"
++          }
++        }
++      }
++    },
++    "Keep the moments. Lose the clutter.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "留住瞬间，丢掉杂乱。"
++          }
++        }
++      }
++    },
++    "Kept": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "已保留"
++          }
++        }
++      }
++    },
++    "Large files": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "大文件"
++          }
++        }
++      }
++    },
++    "Large videos": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "大视频"
++          }
++        }
++      }
++    },
++    "Last scan": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "上次扫描"
++          }
++        }
++      }
++    },
++    "Library": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "图库"
++          }
++        }
++      }
++    },
++    "Limited access": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "受限访问"
++          }
++        }
++      }
++    },
++    "Local cache": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "本地缓存"
++          }
++        }
++      }
++    },
++    "Looking at every photo": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "正在查看每一张照片"
++          }
++        }
++      }
++    },
++    "Looking through your contacts": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "正在翻看你的通讯录"
++          }
++        }
++      }
++    },
++    "Lower is stricter. Sift only compares photos captured on the same day. Changes apply to the next scan.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "数值越低越严格。Sift 只比较同一天拍的照片。修改在下次扫描时生效。"
++          }
++        }
++      }
++    },
++    "Low Power Mode": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "低电量模式"
++          }
++        }
++      }
++    },
++    "Made with restraint. Free because it should be.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "克制地制作。免费，因为本该如此。"
++          }
++        }
++      }
++    },
++    "Merge": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "合并"
++          }
++        }
++      }
++    },
++    "Merge all": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "全部合并"
++          }
++        }
++      }
++    },
++    "Merge all duplicate cards?": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "合并所有重复联系人？"
++          }
++        }
++      }
++    },
++    "Merge contact": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "合并联系人"
++          }
++        }
++      }
++    },
++    "Merge repeated cards into one clean entry.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "把重复的联系人合并成一条干净的记录。"
++          }
++        }
++      }
++    },
++    "Merge these cards?": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "合并这些联系人？"
++          }
++        }
++      }
++    },
++    "Merged": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "已合并"
++          }
++        }
++      }
++    },
++    "Merging deletes the extra cards from Contacts. There is no Recently Deleted for contacts.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "合并会从通讯录中删除多余的联系人。通讯录没有「最近删除」。"
++          }
++        }
++      }
++    },
++    "Merging…": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "合并中…"
++          }
++        }
++      }
++    },
++    "Move to Recently Deleted": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "移到「最近删除」"
++          }
++        }
++      }
++    },
++    "Moving…": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "移动中…"
++          }
++        }
++      }
++    },
++    "Never": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "从未"
++          }
++        }
++      }
++    },
++    "No account. No ads. No tracking.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "无账号。无广告。无追踪。"
++          }
++        }
++      }
++    },
++    "No duplicates found": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "未找到重复联系人"
++          }
++        }
++      }
++    },
++    "No exact duplicates": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "没有完全重复的照片"
++          }
++        }
++      }
++    },
++    "No files chosen": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "未选择文件"
++          }
++        }
++      }
++    },
++    "No name": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "无名称"
++          }
++        }
++      }
++    },
++    "No network, no analytics": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "无网络，无数据分析"
++          }
++        }
++      }
++    },
++    "No phone or email": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "无电话或邮箱"
++          }
++        }
++      }
++    },
++    "No screenshots in the photos Sift can see.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 能看到的照片里没有截图。"
++          }
++        }
++      }
++    },
++    "No similar photos": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "没有相似照片"
++          }
++        }
++      }
++    },
++    "No soft shots worth another look.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "没有值得再看的模糊照片。"
++          }
++        }
++      }
++    },
++    "Normal": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "正常"
++          }
++        }
++      }
++    },
++    "Not allowed": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "不允许"
++          }
++        }
++      }
++    },
++    "Not requested": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "未请求"
++          }
++        }
++      }
++    },
++    "Not scanned": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "未扫描"
++          }
++        }
++      }
++    },
++    "Not selected": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "未选中"
++          }
++        }
++      }
++    },
++    "Nothing here": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "这里什么都没有"
++          }
++        }
++      }
++    },
++    "Nothing is deleted without your confirmation.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "未经你确认，不会删除任何东西。"
++          }
++        }
++      }
++    },
++    "Nothing looked like a second take. That is a good thing.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "没有看起来像重拍的照片。这是好事。"
++          }
++        }
++      }
++    },
++    "Nothing selected": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "未选择任何内容"
++          }
++        }
++      }
++    },
++    "Nothing to swipe": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "没有可滑动查看的内容"
++          }
++        }
++      }
++    },
++    "Nothing verified yet": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "尚无已验证的释放空间"
++          }
++        }
++      }
++    },
++    "OK": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "好"
++          }
++        }
++      }
++    },
++    "Off": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "关"
++          }
++        }
++      }
++    },
++    "Offload unused apps": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "卸载未使用的 App"
++          }
++        }
++      }
++    },
++    "Old tickets, chats and receipts.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "旧票据、聊天截图和收据。"
++          }
++        }
++      }
++    },
++    "On": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "开"
++          }
++        }
++      }
++    },
++    "On-device. No uploads. No account.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "本机处理。无上传。无账号。"
++          }
++        }
++      }
++    },
++    "On-device. Nothing is uploaded.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "本机处理，不上传任何东西。"
++          }
++        }
++      }
++    },
++    "One card is kept. Missing numbers, emails and the photo are copied into it.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "保留一张联系人，缺失的电话、邮箱和照片会复制进去。"
++          }
++        }
++      }
++    },
++    "Only contacts you already allowed": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "仅限你已授权的通讯录"
++          }
++        }
++      }
++    },
++    "Only shared phone numbers and emails are compared.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "只比较相同的电话号码和邮箱。"
++          }
++        }
++      }
++    },
++    "Only some photos are shared": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "只共享了部分照片"
++          }
++        }
++      }
++    },
++    "Only space iOS actually gave back counts. Moving photos to Recently Deleted is not freeing — emptying it is.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "只有 iOS 真正还回来的空间才算数。把照片移到「最近删除」不算释放——清空它才算。"
++          }
++        }
++      }
++    },
++    "Open Files & documents": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "打开「文件与文档」"
++          }
++        }
++      }
++    },
++    "Open Recently Deleted": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "打开「最近删除」"
++          }
++        }
++      }
++    },
++    "Open Settings": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "打开「设置」"
++          }
++        }
++      }
++    },
++    "Open iOS Settings": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "打开 iOS「设置」"
++          }
++        }
++      }
++    },
++    "Permissions": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "权限"
++          }
++        }
++      }
++    },
++    "Phone health": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "手机状态"
++          }
++        }
++      }
++    },
++    "Photo": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "照片"
++          }
++        }
++      }
++    },
++    "Photos": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "照片"
++          }
++        }
++      }
++    },
++    "Photos & videos": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "照片与视频"
++          }
++        }
++      }
++    },
++    "Pick big files from On My iPhone or iCloud Drive": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "从「我的 iPhone」或 iCloud 云盘中挑选大文件"
++          }
++        }
++      }
++    },
++    "Pick files from iCloud Drive or On My iPhone. Sift can only see the files you choose.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "从 iCloud 云盘或「我的 iPhone」中选择文件。Sift 只能看到你选的文件。"
++          }
++        }
++      }
++    },
++    "Preparing": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "准备中"
++          }
++        }
++      }
++    },
++    "Privacy": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "隐私"
++          }
++        }
++      }
++    },
++    "Privacy policy": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "隐私政策"
++          }
++        }
++      }
++    },
++    "Reading dates and sizes": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "正在读取日期和大小"
++          }
++        }
++      }
++    },
++    "Reading your library": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "正在读取你的图库"
++          }
++        }
++      }
++    },
++    "Recently Deleted": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "最近删除"
++          }
++        }
++      }
++    },
++    "Reclaimed": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "已释放"
++          }
++        }
++      }
++    },
++    "Recoverable from Recently Deleted for 30 days.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "30 天内可从「最近删除」恢复。"
++          }
++        }
++      }
++    },
++    "Remove downloads": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "移除下载内容"
++          }
++        }
++      }
++    },
++    "Restart your iPhone": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "重启 iPhone"
++          }
++        }
++      }
++    },
++    "Restricted": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "受限制"
++          }
++        }
++      }
++    },
++    "Review Messages": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "检查「信息」"
++          }
++        }
++      }
++    },
++    "Run a scan first, or there are no screenshots, blurry photos or duplicates to review.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "先扫描一次，或者已经没有截图、模糊照片或重复照片需要处理了。"
++          }
++        }
++      }
++    },
++    "Scan again": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "重新扫描"
++          }
++        }
++      }
++    },
++    "Scan my iPhone": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "扫描我的 iPhone"
++          }
++        }
++      }
++    },
++    "Scanning": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "扫描"
++          }
++        }
++      }
++    },
++    "Scanning shows how much of your library is screenshots and repeat shots — usually the easiest space to get back.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "扫描会告诉你图库里有多少截图和重复照片——通常是最容易腾回来的空间。"
++          }
++        }
++      }
++    },
++    "Screenshot": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "截图"
++          }
++        }
++      }
++    },
++    "Screenshots": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "截图"
++          }
++        }
++      }
++    },
++    "Select all": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "全选"
++          }
++        }
++      }
++    },
++    "Select all suggestions": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "全选建议项"
++          }
++        }
++      }
++    },
++    "Select more photos": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "选择更多照片"
++          }
++        }
++      }
++    },
++    "Select, then Delete All": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "选择，然后全部删除"
++          }
++        }
++      }
++    },
++    "Selected": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "已选中"
++          }
++        }
++      }
++    },
++    "Selection options": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "选择选项"
++          }
++        }
++      }
++    },
++    "Settings": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "设置"
++          }
++        }
++      }
++    },
++    "Shots from the same day that look alike. Keep the best, review the rest.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "同一天拍的、看起来很像的照片。保留最好的，其余逐张确认。"
++          }
++        }
++      }
++    },
++    "Sift asks for Contacts only when you open the contacts tool.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 只在你打开通讯录工具时才请求通讯录权限。"
++          }
++        }
++      }
++    },
++    "Sift can only see what iOS exposes. There is no speed, RAM or battery boost on this screen — those are not possible for any app.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 只能看到 iOS 允许看到的东西。这个页面没有加速、清内存或省电功能——任何 App 都做不到。"
++          }
++        }
++      }
++    },
++    "Sift can only tidy what it can see. Select your full library, or choose the albums you want to clean.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 只能整理它能看到的照片。请选择整个图库，或挑选想清理的相簿。"
++          }
++        }
++      }
++    },
++    "Sift cannot read it: iOS has no public API. Settings → Battery → Battery Health & Charging.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 读不到：iOS 没有公开接口。设置 → 电池 → 电池健康与充电。"
++          }
++        }
++      }
++    },
++    "Sift compares a fingerprint of every photo on-device.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 在本机比对每张照片的指纹。"
++          }
++        }
++      }
++    },
++    "Sift could not merge that contact. Nothing was changed.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 无法合并该联系人，没有做任何更改。"
++          }
++        }
++      }
++    },
++    "Sift could not move those items. Nothing was changed.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 无法移动这些项目，没有做任何更改。"
++          }
++        }
++      }
++    },
++    "Sift does not have access to your photos.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 没有访问你照片的权限。"
++          }
++        }
++      }
++    },
++    "Sift keeps the richest card in each group and copies missing phone numbers, emails and photos into it. The other cards are deleted from Contacts and sync to iCloud if Contacts sync is on.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 保留每组中信息最全的一张联系人，并把缺失的电话、邮箱和照片复制进去。其余联系人会从通讯录删除；如果通讯录同步到 iCloud，删除也会同步。"
++          }
++        }
++      }
++    },
++    "Sift keeps the sharpest frame and shows the rest.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 保留最清晰的一张，其余展示给你确认。"
++          }
++        }
++      }
++    },
++    "Sift needs access to your photos to find duplicates and screenshots. Nothing leaves this iPhone.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 需要访问你的照片来查找重复照片和截图。没有任何东西会离开这台 iPhone。"
++          }
++        }
++      }
++    },
++    "Sift needs contact access to merge duplicate cards.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 需要通讯录权限来合并重复联系人。"
++          }
++        }
++      }
++    },
++    "Sift removes only what iOS lets it touch: your photos, videos, chosen files and duplicate contacts.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 只删除 iOS 允许它碰的东西：你的照片、视频、你选的文件和重复联系人。"
++          }
++        }
++      }
++    },
++    "Sift is free and open source. Removals go through Apple's Recently Deleted, so you have 30 days to change your mind.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 免费且开源。删除都经过苹果的「最近删除」，你有 30 天可以反悔。"
++          }
++        }
++      }
++    },
++    "Similar": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "相似"
++          }
++        }
++      }
++    },
++    "Similar photos": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "相似照片"
++          }
++        }
++      }
++    },
++    "Similarity": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "相似度"
++          }
++        }
++      }
++    },
++    "Similarity sensitivity": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "相似度灵敏度"
++          }
++        }
++      }
++    },
++    "Size unavailable": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "大小不可用"
++          }
++        }
++      }
++    },
++    "size unavailable": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "大小不可用"
++          }
++        }
++      }
++    },
++    "Soft shots that rarely get a second look.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "很少会再看第二眼的模糊照片。"
++          }
++        }
++      }
++    },
++    "Something went wrong": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "出了点问题"
++          }
++        }
++      }
++    },
++    "Source code": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "源代码"
++          }
++        }
++      }
++    },
++    "Storage": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "存储空间"
++          }
++        }
++      }
++    },
++    "Storage unavailable": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "存储空间信息不可用"
++          }
++        }
++      }
++    },
++    "Stricter": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "更严格"
++          }
++        }
++      }
++    },
++    "Suggestions only. You choose what moves to Recently Deleted.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "只是建议。由你决定哪些移到「最近删除」。"
++          }
++        }
++      }
++    },
++    "Swipe left to delete · right to keep": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "左滑删除 · 右滑保留"
++          }
++        }
++      }
++    },
++    "Swipe left to delete, right to keep, or use the buttons below.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "左滑删除，右滑保留，或使用下方按钮。"
++          }
++        }
++      }
++    },
++    "Swipe review": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "滑动清理"
++          }
++        }
++      }
++    },
++    "System data": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "系统数据"
++          }
++        }
++      }
++    },
++    "Temperature": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "温度"
++          }
++        }
++      }
++    },
++    "Temporary thumbnails and scratch files created by Sift. Clearing this never touches your photos, contacts or scan results.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 生成的临时缩略图和缓存文件。清除它不会动你的照片、通讯录或扫描结果。"
++          }
++        }
++      }
++    },
++    "That is everything": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "全部处理完了"
++          }
++        }
++      }
++    },
++    "The clips quietly taking gigabytes.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "那些悄悄占掉几个 GB 的视频。"
++          }
++        }
++      }
++    },
++    "The other cards are deleted from Contacts. If Contacts syncs to iCloud, the deletion syncs too. This cannot be undone inside Sift.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "其余联系人会从通讯录删除。如果通讯录同步到 iCloud，删除也会同步。在 Sift 内无法撤销。"
++          }
++        }
++      }
++    },
++    "The same frame saved more than once. Sift keeps the sharpest copy.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "同一张照片存了多次。Sift 保留最清晰的一份。"
++          }
++        }
++      }
++    },
++    "There is no code in Sift that can send your data anywhere.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 里没有任何能把你的数据发出去的代码。"
++          }
++        }
++      }
++    },
++    "This only removes Sift's results. No photo or contact is touched.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "这只会移除 Sift 的扫描结果，不会动任何照片或联系人。"
++          }
++        }
++      }
++    },
++    "Tight": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "紧张"
++          }
++        }
++      }
++    },
++    "Tickets, chats and receipts you already used.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "用过的票据、聊天截图和收据。"
++          }
++        }
++      }
++    },
++    "Undo": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "撤销"
++          }
++        }
++      }
++    },
++    "Unknown": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "未知"
++          }
++        }
++      }
++    },
++    "Update iOS": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "更新 iOS"
++          }
++        }
++      }
++    },
++    "Use the picker to add large downloads, archives, exports or old documents.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "用选择器添加大下载文件、压缩包、导出文件或旧文档。"
++          }
++        }
++      }
++    },
++    "Version": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "版本"
++          }
++        }
++      }
++    },
++    "Very hot": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "非常热"
++          }
++        }
++      }
++    },
++    "Video": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "视频"
++          }
++        }
++      }
++    },
++    "View source": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "查看源代码"
++          }
++        }
++      }
++    },
++    "Warm": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "偏热"
++          }
++        }
++      }
++    },
++    "Website": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "网站"
++          }
++        }
++      }
++    },
++    "What iOS lets you do — and what it doesn't": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "iOS 允许你做的——和不允许的"
++          }
++        }
++      }
++    },
++    "What you can do": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "你可以做的"
++          }
++        }
++      }
++    },
++    "Why Sift can't clear it for you": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "为什么 Sift 不能替你清除"
++          }
++        }
++      }
++    },
++    "Your contact list is already tidy.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "你的通讯录已经很整洁了。"
++          }
++        }
++      }
++    },
++    "Your library is out of reach": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "无法访问你的图库"
++          }
++        }
++      }
++    },
++    "Your library is ready to review": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "你的图库已准备好，可以开始清理了"
++          }
++        }
++      }
++    },
++    "Allow Contacts access in Settings to find repeated cards. Everything stays on this iPhone.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "在「设置」中允许访问通讯录，以查找重复联系人。一切都留在这台 iPhone 上。"
++          }
++        }
++      }
++    },
++    "Sift can merge repeated cards into one. It only reads names, phone numbers, emails and photos, and it never uploads them.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 可以把重复的联系人合并成一条。它只读取姓名、电话、邮箱和照片，绝不上传。"
++          }
++        }
++      }
++    },
++    "Find and merge repeated cards": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "查找并合并重复联系人"
++          }
++        }
++      }
++    },
++    "Free space, heat and battery — what iOS really reports": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "可用空间、发热和电池——iOS 真实报告的数据"
++          }
++        }
++      }
++    },
++    "Photos and videos over 25 MB.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "超过 25 MB 的照片和视频。"
++          }
++        }
++      }
++    },
++    "No photos or videos over 25 MB.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "没有超过 25 MB 的照片或视频。"
++          }
++        }
++      }
++    },
++    "Screenshots and repeat shots are usually the easy part.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "截图和重复照片通常是最容易腾空间的部分。"
++          }
++        }
++      }
++    },
++    "Battery health": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "电池健康"
++          }
++        }
++      }
++    },
++    "Below about 5 GB iOS has little room to work with.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "可用空间低于约 5 GB 时，iOS 运转会很吃紧。"
++          }
++        }
++      }
++    },
++    "About the same as last time": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "和上次差不多"
++          }
++        }
++      }
++    },
++    "Files are removed from their folder. There is no Trash in Sift.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "文件会从所在文件夹移除。Sift 里没有废纸篓。"
++          }
++        }
++      }
++    },
++    "Delete files": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "删除文件"
++          }
++        }
++      }
++    },
++    "Photos access is off. Enable it in Settings to let Sift find media.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "照片权限未开启。请在「设置」中开启，让 Sift 能查找媒体文件。"
++          }
++        }
++      }
++    },
++    "Baseline saved. Sift shows the real change next time.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "基线已保存。下次 Sift 会显示真实变化。"
++          }
++        }
++      }
++    },
++    "New photos, downloads or app updates.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "新照片、下载内容或 App 更新。"
++          }
++        }
++      }
++    },
++    "Nothing is freed until Recently Deleted is emptied. This is the step every other cleaner leaves out.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "在清空「最近删除」之前，空间并不会真正释放。这正是其他清理 App 省略的一步。"
++          }
++        }
++      }
++    },
++    "Photos → Albums → Utilities → Recently Deleted.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "照片 → 相簿 → 实用工具 → 最近删除。"
++          }
++        }
++      }
++    },
++    "iOS keeps deleted photos for 30 days. The space returns when you empty it.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "iOS 会保留已删除照片 30 天。清空后空间才会回来。"
++          }
++        }
++      }
++    },
++    "Sift measures the volume again and shows what actually came back.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 会重新测量存储空间，显示实际腾回了多少。"
++          }
++        }
++      }
++    },
++    "A restart clears temporary system state that no app can reach.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "重启能清除任何 App 都碰不到的临时系统状态。"
++          }
++        }
++      }
++    },
++    "Settings → General → Software Update. Newer builds often reclaim stale system data.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "设置 → 通用 → 软件更新。新版本通常能回收过时的系统数据。"
++          }
++        }
++      }
++    },
++    "Settings → General → iPhone Storage. Offloading keeps documents while removing the app binary.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "设置 → 通用 → iPhone 存储空间。卸载会保留文稿，只移除 App 本体。"
++          }
++        }
++      }
++    },
++    "Large photos and videos in conversations live inside Messages, not Photos.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "对话里的大照片和视频存在「信息」里，不在「照片」里。"
++          }
++        }
++      }
++    },
++    "Settings → Safari → Clear History and Website Data.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "设置 → Safari → 清除历史记录与网站数据。"
++          }
++        }
++      }
++    },
++    "Photos → Albums → Recently Deleted. This is where Sift's removals wait for 30 days.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "照片 → 相簿 → 最近删除。Sift 删除的照片会在这里等 30 天。"
++          }
++        }
++      }
++    },
++    "Music, Podcasts and TV keep their own offline files. Remove what you no longer play.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "音乐、播客和 TV 有各自的离线文件。删掉不再听/看的吧。"
++          }
++        }
++      }
++    },
++    "Use Sift's Files tool to remove exports, archives and downloads from On My iPhone or iCloud Drive.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "用 Sift 的文件工具，删除「我的 iPhone」或 iCloud 云盘里的导出文件、压缩包和下载内容。"
++          }
++        }
++      }
++    },
++    "iOS sandboxes every app. No third-party app can read or delete another app's cache, system caches or “other” storage. Apps that claim to do it are guessing or misleading you. Sift will not.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "iOS 把每个 App 都关在沙盒里。没有任何第三方 App 能读取或删除其他 App 的缓存、系统缓存或「其他」存储。声称能做到的 App 不是在猜就是在误导你。Sift 不会这样做。"
++          }
++        }
++      }
++    },
++    "Sift cache": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 缓存"
++          }
++        }
++      }
++    },
++    "License": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "许可证"
++          }
++        }
++      }
++    },
++    "Impressum": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "法律声明"
++          }
++        }
++      }
++    },
++    "%@ free of %@": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "可用 %@ / 共 %@"
++          }
++        }
++      }
++    },
++    "%@ free": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "可用 %@"
++          }
++        }
++      }
++    },
++    "%lld of %lld items": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "已处理 %lld / %lld 项"
++          }
++        }
++      }
++    },
++    "%lld of %lld": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "%lld / %lld"
++          }
++        }
++      }
++    },
++    "%lld percent": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "百分之 %lld"
++          }
++        }
++      }
++    },
++    "Remove %@ from the list": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "从列表中移除 %@"
++          }
++        }
++      }
++    },
++    "Merged %lld cards.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "已合并 %lld 张联系人。"
++          }
++        }
++      }
++    },
++    "%@ to merge": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "%@ 待合并"
++          }
++        }
++      }
++    },
++    "Merge %lld duplicate cards": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "合并 %lld 张重复联系人"
++          }
++        }
++      }
++    },
++    "Sift keeps %@ and deletes %lld other cards.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 保留 %@，并删除其他 %lld 张联系人。"
++          }
++        }
++      }
++    },
++    "the richest card": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "信息最全的联系人"
++          }
++        }
++      }
++    },
++    "This removes %@ (%@) from their folders. It cannot be undone inside Sift.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "这会把 %@（%@）从所在文件夹移除。在 Sift 内无法撤销。"
++          }
++        }
++      }
++    },
++    "%@ · %@ suggested": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "%@ · 建议删除 %@"
++          }
++        }
++      }
++    },
++    "%@ · keep the best": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "%@ · 保留最好的"
++          }
++        }
++      }
++    },
++    "You went through %lld items.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "你一共处理了 %lld 项。"
++          }
++        }
++      }
++    },
++    "You kept %lld and queued %lld for removal.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "你保留了 %lld 项，已排队删除 %lld 项。"
++          }
++        }
++      }
++    },
++    "Move %@ to Recently Deleted": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "将 %@ 移到「最近删除」"
++          }
++        }
++      }
++    },
++    "Sift moved %@. iOS returned %@ to free space.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "Sift 移除了 %@。iOS 实际释放了 %@ 可用空间。"
++          }
++        }
++      }
++    },
++    "%@ verified since %@": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "自 %@ 以来已验证释放 %@"
++          }
++        }
++      }
++    },
++    "%@ came back since %@": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "自 %@ 以来腾回了 %@"
++          }
++        }
++      }
++    },
++    "%@ less free space since %@": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "自 %@ 以来可用空间减少了 %@"
++          }
++        }
++      }
++    },
++    "%@ of that was freed by Sift.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "其中 %@ 是 Sift 释放的。"
++          }
++        }
++      }
++    },
++    "Moved %@. Freed so far: 0 bytes.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "已移除 %@。目前实际释放：0 字节。"
++          }
++        }
++      }
++    },
++    "Verified: %@ freed.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "已验证：释放了 %@。"
++          }
++        }
++      }
++    },
++    "%lld files could not be deleted. They may be read-only, still downloading from iCloud, or managed by another app.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "%lld 个文件无法删除。它们可能是只读的、仍在从 iCloud 下载，或由其他 App 管理。"
++          }
++        }
++      }
++    },
++    "%@ used, %@ free": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "已用 %@，可用 %@"
++          }
++        }
++      }
++    },
++    "item": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "项"
++          }
++        }
++      }
++    },
++    "items": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "项"
++          }
++        }
++      }
++    },
++    "file": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "个文件"
++          }
++        }
++      }
++    },
++    "files": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "个文件"
++          }
++        }
++      }
++    },
++    "card": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "张联系人"
++          }
++        }
++      }
++    },
++    "cards": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "张联系人"
++          }
++        }
++      }
++    },
++    "extra card": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "张多余联系人"
++          }
++        }
++      }
++    },
++    "extra cards": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "张多余联系人"
++          }
++        }
++      }
++    },
++    "group": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "组"
++          }
++        }
++      }
++    },
++    "groups": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "组"
++          }
++        }
++      }
++    },
++    "0 bytes": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "0 字节"
++          }
++        }
++      }
++    },
++    "used": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "已用"
++          }
++        }
++      }
++    },
++    "iOS returned space. Sift moved nothing this time.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "iOS 释放了空间。这次 Sift 没有移动任何东西。"
++          }
++        }
++      }
++    },
++    "iOS is holding back background work to save battery.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "iOS 正在限制后台工作以节省电量。"
++          }
++        }
++      }
++    },
++    "iOS is limiting performance while the phone is warm.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "手机发热时，iOS 正在限制性能。"
++          }
++        }
++      }
++    },
++    "iOS needs working room. Below about 1 GB the camera can refuse to save and updates stall.": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "iOS 需要运转余地。可用空间低于约 1 GB 时，相机可能无法保存照片，系统更新也会卡住。"
++          }
++        }
++      }
++    },
++    "%@ of %@": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "%@ / %@"
++          }
++        }
++      }
++    },
++    "%@ chosen": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "已选 %@"
++          }
++        }
++      }
++    },
++    "%@ over 25 MB": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "%@，均超过 25 MB"
++          }
++        }
++      }
++    },
++    "%@ in total": {
++      "extractionState": "manual",
++      "localizations": {
++        "zh-Hans": {
++          "stringUnit": {
++            "state": "translated",
++            "value": "共 %@"
++          }
++        }
++      }
++    }
++  },
++  "version": "1.0"
++}
+\ No newline at end of file
+diff --git a/Sift/Services/ContactService.swift b/Sift/Services/ContactService.swift
+index 2a1554c..c82b09e 100644
+--- a/Sift/Services/ContactService.swift
++++ b/Sift/Services/ContactService.swift
+@@ -7,8 +7,8 @@ enum ContactServiceError: LocalizedError {
+ 
+     var errorDescription: String? {
+         switch self {
+-        case .accessDenied: return "Sift needs contact access to merge duplicate cards."
+-        case .mergeFailed: return "Sift could not merge that contact. Nothing was changed."
++        case .accessDenied: return String(localized: "Sift needs contact access to merge duplicate cards.")
++        case .mergeFailed: return String(localized: "Sift could not merge that contact. Nothing was changed.")
+         }
+     }
+ }
+@@ -119,7 +119,7 @@ enum ContactService {
+             .map { $0.value as String }
+             .filter { ContactNormalizer.emailKey($0) != nil }
+         let image = contact.thumbnailImageData
+-        let fields = phones.count + emails.count + (name == "No name" ? 0 : 1) + (image == nil ? 0 : 1)
++        let fields = phones.count + emails.count + (name == String(localized: "No name") ? 0 : 1) + (image == nil ? 0 : 1)
+         return ContactRecord(
+             id: contact.identifier,
+             name: name,
+diff --git a/Sift/Services/FilePickerModel.swift b/Sift/Services/FilePickerModel.swift
+index 32818e6..ecf2d53 100644
+--- a/Sift/Services/FilePickerModel.swift
++++ b/Sift/Services/FilePickerModel.swift
+@@ -46,7 +46,7 @@ final class FilePickerModel: ObservableObject {
+         }
+         files.sort { $0.bytes > $1.bytes }
+         if skippedFolder {
+-            errorMessage = "Folders are not supported. Pick individual files."
++            errorMessage = String(localized: "Folders are not supported. Pick individual files.")
+         }
+     }
+ 
+@@ -82,7 +82,7 @@ final class FilePickerModel: ObservableObject {
+         }
+         isDeleting = false
+         if failures > 0 {
+-            errorMessage = "\(failures) file\(failures == 1 ? "" : "s") could not be deleted. They may be read-only, still downloading from iCloud, or managed by another app."
++            errorMessage = String(localized: "\(failures) files could not be deleted. They may be read-only, still downloading from iCloud, or managed by another app.")
+         } else {
+             Haptics.success()
+         }
+diff --git a/Sift/Services/PhotoLibraryService.swift b/Sift/Services/PhotoLibraryService.swift
+index d2341d9..3093498 100644
+--- a/Sift/Services/PhotoLibraryService.swift
++++ b/Sift/Services/PhotoLibraryService.swift
+@@ -9,8 +9,8 @@ enum PhotoLibraryError: LocalizedError {
+ 
+     var errorDescription: String? {
+         switch self {
+-        case .deletionFailed: return "Sift could not move those items. Nothing was changed."
+-        case .noAccess: return "Sift does not have access to your photos."
++        case .deletionFailed: return String(localized: "Sift could not move those items. Nothing was changed.")
++        case .noAccess: return String(localized: "Sift does not have access to your photos.")
+         }
+     }
+ }
+@@ -256,12 +256,12 @@ enum PhotoLibraryService {
+ 
+     static var authorizationCopy: String {
+         switch status {
+-        case .authorized: return "Full access"
+-        case .limited: return "Limited access"
+-        case .denied: return "Not allowed"
+-        case .restricted: return "Restricted"
+-        case .notDetermined: return "Not requested"
+-        @unknown default: return "Unknown"
++        case .authorized: return String(localized: "Full access")
++        case .limited: return String(localized: "Limited access")
++        case .denied: return String(localized: "Not allowed")
++        case .restricted: return String(localized: "Restricted")
++        case .notDetermined: return String(localized: "Not requested")
++        @unknown default: return String(localized: "Unknown")
+         }
+     }
+ }
+diff --git a/Sift/Services/ScanEngine.swift b/Sift/Services/ScanEngine.swift
+index 84d656e..1ef4541 100644
+--- a/Sift/Services/ScanEngine.swift
++++ b/Sift/Services/ScanEngine.swift
+@@ -15,23 +15,23 @@ final class ScanEngine: ObservableObject {
+ 
+         var title: String {
+             switch self {
+-            case .preparing: return "Preparing"
+-            case .library: return "Reading your library"
+-            case .analyzing: return "Looking at every photo"
+-            case .grouping: return "Finding the keepers"
+-            case .contacts: return "Checking contacts"
+-            case .finished: return "Done"
++            case .preparing: return String(localized: "Preparing")
++            case .library: return String(localized: "Reading your library")
++            case .analyzing: return String(localized: "Looking at every photo")
++            case .grouping: return String(localized: "Finding the keepers")
++            case .contacts: return String(localized: "Checking contacts")
++            case .finished: return String(localized: "Done")
+             }
+         }
+ 
+         var detail: String {
+             switch self {
+-            case .preparing: return "Checking access and storage"
+-            case .library: return "Reading dates and sizes"
+-            case .analyzing: return "On-device. Nothing is uploaded."
+-            case .grouping: return "Grouping duplicates and similar shots"
+-            case .contacts: return "Only contacts you already allowed"
+-            case .finished: return "Your library is ready to review"
++            case .preparing: return String(localized: "Checking access and storage")
++            case .library: return String(localized: "Reading dates and sizes")
++            case .analyzing: return String(localized: "On-device. Nothing is uploaded.")
++            case .grouping: return String(localized: "Grouping duplicates and similar shots")
++            case .contacts: return String(localized: "Only contacts you already allowed")
++            case .finished: return String(localized: "Your library is ready to review")
+             }
+         }
+     }
+@@ -89,7 +89,7 @@ final class ScanEngine: ObservableObject {
+             authorization = await PhotoLibraryService.requestAuthorization()
+         }
+         guard authorization == .authorized || authorization == .limited else {
+-            errorMessage = "Photos access is off. Enable it in Settings to let Sift find media."
++            errorMessage = String(localized: "Photos access is off. Enable it in Settings to let Sift find media.")
+             stage = .finished
+             return
+         }
+diff --git a/project.yml b/project.yml
+index 9e8e9ee..e515298 100644
+--- a/project.yml
++++ b/project.yml
+@@ -26,6 +26,10 @@ targets:
+       path: Sift/Info.plist
+       properties:
+         CFBundleDisplayName: Sift
++        CFBundleDevelopmentRegion: en
++        CFBundleLocalizations:
++          - en
++          - zh-Hans
+         CFBundleShortVersionString: $(MARKETING_VERSION)
+         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+         UILaunchScreen:
